@@ -18,11 +18,11 @@ dp = Dispatcher()
 user_dict: dict[int, dict[str, str | int | bool]] = {}
 
 
-# Cоздаем класс, наследуемый от StatesGroup, для группы состояний нашей FSM
+# Создаем класс, наследуемый от StatesGroup, для группы состояний нашей FSM
 class FSMFillForm(StatesGroup):
     # Создаем экземпляры класса State, последовательно
     # перечисляя возможные состояния, в которых будет находиться
-    # бот в разные моменты взаимодейтсвия с пользователем
+    # бот в разные моменты взаимодействия с пользователем
     fill_name = State()        # Состояние ожидания ввода имени
     fill_age = State()         # Состояние ожидания ввода возраста
     fill_gender = State()      # Состояние ожидания выбора пола
@@ -79,7 +79,7 @@ async def process_fillform_command(message: Message, state: FSMContext):
 # и переводить в состояние ожидания ввода возраста
 @dp.message(StateFilter(FSMFillForm.fill_name), F.text.isalpha())
 async def process_name_sent(message: Message, state: FSMContext):
-    # Cохраняем введенное имя в хранилище по ключу "name"
+    # Сохраняем введенное имя в хранилище по ключу "name"
     await state.update_data(name=message.text)
     await message.answer(text='Спасибо!\n\nА теперь введите ваш возраст')
     # Устанавливаем состояние ожидания ввода возраста
@@ -103,7 +103,7 @@ async def warning_not_name(message: Message):
 @dp.message(StateFilter(FSMFillForm.fill_age),
             F.text.isdigit() & F.text.cast(int).in_(range(4, 121)))
 async def process_age_sent(message: Message, state: FSMContext):
-    # Cохраняем возраст в хранилище по ключу "age"
+    # Сохраняем возраст в хранилище по ключу "age"
     await state.update_data(age=message.text)
     # Создаем объекты инлайн-кнопок
     male_button = InlineKeyboardButton(
@@ -150,7 +150,7 @@ async def warning_not_age(message: Message):
 @dp.callback_query(StateFilter(FSMFillForm.fill_gender),
                    F.data.in_(['male', 'female', 'undefined_gender']))
 async def process_gender_press(callback: CallbackQuery, state: FSMContext):
-    # Cохраняем пол (callback.data нажатой кнопки) в хранилище,
+    # Сохраняем пол (callback.data нажатой кнопки) в хранилище,
     # по ключу "gender"
     await state.update_data(gender=callback.data)
     # Удаляем сообщение с кнопками, потому что следующий этап - загрузка фото
@@ -182,7 +182,7 @@ async def warning_not_gender(message: Message):
 async def process_photo_sent(message: Message,
                              state: FSMContext,
                              largest_photo: PhotoSize):
-    # Cохраняем данные фото (file_unique_id и file_id) в хранилище
+    # Сохраняем данные фото (file_unique_id и file_id) в хранилище
     # по ключам "photo_unique_id" и "photo_id"
     await state.update_data(
         photo_unique_id=largest_photo.file_unique_id,
@@ -233,7 +233,7 @@ async def warning_not_photo(message: Message):
 @dp.callback_query(StateFilter(FSMFillForm.fill_education),
                    F.data.in_(['secondary', 'higher', 'no_edu']))
 async def process_education_press(callback: CallbackQuery, state: FSMContext):
-    # Cохраняем данные об образовании по ключу "education"
+    # Сохраняем данные об образовании по ключу "education"
     await state.update_data(education=callback.data)
     # Создаем объекты инлайн-кнопок
     yes_news_button = InlineKeyboardButton(
@@ -279,7 +279,7 @@ async def warning_not_education(message: Message):
 @dp.callback_query(StateFilter(FSMFillForm.fill_wish_news),
                    F.data.in_(['yes_news', 'no_news']))
 async def process_wish_news_press(callback: CallbackQuery, state: FSMContext):
-    # Cохраняем данные о получении новостей по ключу "wish_news"
+    # Сохраняем данные о получении новостей по ключу "wish_news"
     await state.update_data(wish_news=callback.data == 'yes_news')
     # Добавляем в "базу данных" анкету пользователя
     # по ключу id пользователя
